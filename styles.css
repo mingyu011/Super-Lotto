@@ -1849,6 +1849,10 @@ input:focus-visible {
   gap: 10px;
 }
 
+.purchase-head > div:first-child {
+  min-width: 0;
+}
+
 .purchase-title {
   font-size: 11px;
   font-weight: 750;
@@ -1948,7 +1952,7 @@ input:focus-visible {
   align-items: center;
   justify-content: flex-end;
   gap: 8px;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
 }
 
 .batch-issue,
@@ -1968,6 +1972,8 @@ input:focus-visible {
   align-items: center;
   gap: 6px;
   flex: none;
+  flex-wrap: nowrap;
+  white-space: nowrap;
 }
 
 .purchase-delete-btn {
@@ -1975,6 +1981,7 @@ input:focus-visible {
   padding: 4px 9px;
   border-radius: 9px;
   font-size: 9px;
+  white-space: nowrap;
 }
 
 .batch-delete {
