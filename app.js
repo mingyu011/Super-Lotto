@@ -3086,6 +3086,8 @@
 
   async function init() {
     bindStaticEvents();
+    const versionLabel = $('appVersion');
+    if (versionLabel && CFG.version) versionLabel.textContent = `v${CFG.version}`;
     renderMethods();
     renderRange();
     renderGroupCount();

@@ -358,6 +358,14 @@ python scripts/sync_draws.py --dry-run
 
 ## 7. 本地代码注意事项
 
+### 版本号与更新日志
+
+- 版本号格式：`主.次.补丁`，当前显示在设置页“当前版本”；
+- 小改动：补丁 +1（`1.1.1`、`1.1.2`）；
+- 较大的功能更新：次版本 +1，补丁归零（`1.2.0`）；
+- 主版本只有用户明确要求时才增加；
+- 每次提交 Git 前：改 `config.js` 的 `version`、在 [CHANGELOG.md](CHANGELOG.md) 写记录、更新 `index.html` 的静态资源 `?v=` 版本号，提交信息带版本号。
+
 ### 算法
 
 `app.js` 中的 `generateNumbers()` 已接入四种方法（`stat` 统计频次、`markov` 马尔可夫、`ml` 机器学习、`dl` 深度学习），纯随机 `random` 作为对照组：

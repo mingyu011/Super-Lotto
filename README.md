@@ -42,12 +42,21 @@ Super Lotto/
 ├── .github/workflows/
 │   └── sync-draws.yml                 每周一、三、六自动任务
 ├── .gitignore
+├── CHANGELOG.md                       版本更新日志
 ├── HANDOFF.md                         项目交接文档
 ├── RESEND_SETUP.md                    Resend 邮件服务详细配置教程
 └── README.md
 ```
 
 交接说明请看 [HANDOFF.md](HANDOFF.md)。
+
+## 版本发布规则
+
+- 版本号格式：`主版本.次版本.补丁版本`，当前版本显示在设置页；
+- 日常小更新：补丁位 +1（如 `1.1.0` → `1.1.1`）；
+- 较大的功能更新：次版本位 +1，补丁位归零（如 `1.1.2` → `1.2.0`）；
+- 主版本位只有明确要求时才增加；
+- 每次提交前更新 `config.js` 的 `version` 和 [CHANGELOG.md](CHANGELOG.md)。
 
 ## 第一次使用 / 升级后必做
 

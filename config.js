@@ -4,6 +4,7 @@ window.SUPER_LOTTO_CONFIG = {
   supabaseUrl: 'https://gndiikuzggsslcrfxvmk.supabase.co',
   supabasePublishableKey: 'sb_publishable_bmNwZy8rj_bJmYk2J9zg6A_8Lq7vgBS',
 
+  version: '1.1.0',
   pageSize: 30,
   maxGroups: 20
 };
