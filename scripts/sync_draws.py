@@ -189,6 +189,38 @@ def get_profiles():
     return supabase_json("/rest/v1/profiles?select=id,email,nickname")
 
 
+def build_auto_login_url(site_url, hashed_token):
+    parts = urllib.parse.urlsplit(site_url)
+    query = urllib.parse.parse_qsl(parts.query, keep_blank_values=True)
+    query = [(key, value) for key, value in query if key not in ("login_token", "tab")]
+    query.extend([("login_token", hashed_token), ("tab", "tickets")])
+    path = parts.path or "/"
+    return urllib.parse.urlunsplit(
+        (parts.scheme, parts.netloc, path, urllib.parse.urlencode(query), "")
+    )
+
+
+def generate_auto_login_url(email, site_url):
+    """用 service_role 生成一次性登录 token，返回指向“我的彩票”的链接。"""
+    if not site_url:
+        return ""
+    try:
+        _, raw = supabase_request(
+            "POST",
+            "/auth/v1/admin/generate_link",
+            body={"type": "magiclink", "email": email, "redirect_to": site_url},
+        )
+        payload = json.loads(raw) if raw.strip() else {}
+    except Exception as exc:  # noqa: BLE001
+        print(f"生成自动登录链接失败（{email}）：{exc}", file=sys.stderr)
+        return ""
+    properties = payload.get("properties") if isinstance(payload.get("properties"), dict) else payload
+    token = (properties or {}).get("hashed_token")
+    if token:
+        return build_auto_login_url(site_url, token)
+    return (properties or {}).get("action_link") or ""
+
+
 # ---------------------------------------------------------------------------
 # 中奖判断（2026-01-31 起执行的七个奖级规则）
 # ---------------------------------------------------------------------------
@@ -381,6 +413,11 @@ def send_notification_emails():
         if not to_email:
             print(f"用户 {user_id} 没有邮箱，跳过通知")
             continue
+        detail_url = config["site_url"]
+        if detail_url:
+            auto_login_url = generate_auto_login_url(to_email, detail_url)
+            if auto_login_url:
+                detail_url = auto_login_url
 
         issues = {
             item.get("draw_issue") for item in items if item.get("draw_issue")
@@ -440,7 +477,7 @@ def send_notification_emails():
                 "你的购买记录：",
                 *lines,
                 "",
-                f"查看详情：{config['site_url']}" if config["site_url"] else "",
+                f"查看详情：{detail_url}" if detail_url else "",
             ]
         )
         html_body = (
@@ -449,7 +486,7 @@ def send_notification_emails():
             + "<p>你的购买记录：</p><ul>"
             + "".join(html_parts)
             + "</ul>"
-            + (f"<p><a href=\"{escape(config['site_url'])}\">查看详情</a></p>" if config["site_url"] else "")
+            + (f"<p><a href=\"{escape(detail_url)}\">查看详情</a></p>" if detail_url else "")
         )
 
         try:

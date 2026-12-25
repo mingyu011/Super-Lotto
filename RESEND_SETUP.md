@@ -321,6 +321,8 @@ SITE_URL=https://你的用户名.github.io/仓库名/
 3. 给已开奖且 `notified_at` 为空的购买记录发送汇总邮件；
 4. 发送成功后写入 `notified_at`，避免重复发送。
 
+邮件里的“查看详情”会由脚本通过 Supabase Admin API 生成一次性登录 token，点击后自动登录并跳到“我的彩票”页面；需要 `SUPABASE_SERVICE_ROLE_KEY`、`SITE_URL` 和 Supabase URL Configuration 已配置好。生成失败时会退回普通网站链接。
+
 如果暂时没有已开奖且未通知的购买记录，运行日志会显示“没有需要发送开奖邮件的新购买记录”，这是正常的。
 
 ---

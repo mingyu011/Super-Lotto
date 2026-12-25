@@ -1112,6 +1112,27 @@
     }
   }
 
+  async function handleSettingsForgotPassword() {
+    if (!state.user || !state.user.email) return toast('当前账号没有邮箱', 'error');
+    const email = String(state.user.email).trim().toLowerCase();
+    const button = $('settingsForgotPassword');
+    if (button) button.disabled = true;
+    try {
+      const { error } = await sb.auth.resetPasswordForEmail(email, {
+        redirectTo: `${getAppUrl()}?reset=1`
+      });
+      if (error) throw error;
+      state.pendingVerificationEmail = email;
+      state.verifyPurpose = 'recovery';
+      showAuthScreen('verify');
+      setAuthError(`验证码已发送到 ${email}，请输入验证码后设置新密码。`);
+    } catch (error) {
+      toast(friendlyError(error, '发送验证码失败'), 'error');
+    } finally {
+      if (button) button.disabled = false;
+    }
+  }
+
   /* -------------------------------------------------------------------------
      User data
      ------------------------------------------------------------------------- */
@@ -2325,7 +2346,10 @@
             <div class="purchase-title">${escapeHtml(model)} · ${escapeHtml(range)}</div>
             <div class="purchase-sub">${escapeHtml(issueLabel)} · 购买于 ${formatDateTime(purchase.created_at)}</div>
           </div>
-          <span class="status-badge ${status.className}">${status.label}</span>
+          <div class="purchase-head-actions">
+            <span class="status-badge ${status.className}">${status.label}</span>
+            <button type="button" class="btn btn-ghost purchase-delete-btn" data-purchase-action="delete" data-id="${escapeHtml(purchase.id)}">删除</button>
+          </div>
         </div>
         <div class="purchase-numbers">
           <div class="balls">${ballsHtml(front)}</div>
@@ -2360,6 +2384,7 @@
         <div class="batch-result">
           ${prize || (purchase.draw_issue ? `<span class="batch-issue">${escapeHtml(issueLabel)}</span>` : '')}
           <span class="status-badge ${status.className}">${status.label}</span>
+          <button type="button" class="batch-delete" data-purchase-action="delete" data-id="${escapeHtml(purchase.id)}" title="删除这一条" aria-label="删除这一条"><svg class="icon"><use href="#i-trash"></use></svg></button>
         </div>
       </div>
     `;
@@ -2386,7 +2411,10 @@
             <div class="purchase-title">${escapeHtml(model)} · ${escapeHtml(range)}</div>
             <div class="purchase-sub">${escapeHtml(issueLabel)} · 购买于 ${formatDateTime(latest.value)}</div>
           </div>
-          <span class="sheet-count">共 ${items.length} 组</span>
+          <div class="purchase-head-actions">
+            <span class="sheet-count">共 ${items.length} 组</span>
+            <button type="button" class="btn btn-ghost purchase-delete-btn" data-purchase-action="delete-batch" data-batch-id="${escapeHtml(first.batch_id)}">删除整批</button>
+          </div>
         </div>
         <div class="batch-rows">
           ${items.map(renderBatchPurchaseRow).join('')}
@@ -2454,6 +2482,67 @@
         if (title) title.textContent = '这个分类还没有记录';
         if (copy) copy.textContent = '切换上面的筛选条件，看看其他记录。';
         if (action) action.classList.add('hidden');
+      }
+    }
+  }
+
+  function isMissingDeletePermission(error) {
+    const raw = String((error && (error.message || error.details)) || '').toLowerCase();
+    return Boolean(
+      error &&
+      (error.code === '42501' ||
+        raw.includes('permission denied') ||
+        raw.includes('row-level security'))
+    );
+  }
+
+  async function deletePurchase(purchaseId) {
+    const purchase = (state.purchases || []).find((item) => item.id === purchaseId);
+    if (!purchase) return;
+    if (!window.confirm('确定删除这条购买记录吗？')) return;
+    if (state.preview) {
+      state.purchases = state.purchases.filter((item) => item.id !== purchaseId);
+      renderPurchases();
+      toast('已删除记录');
+      return;
+    }
+    try {
+      const { error } = await sb.from('purchases').delete().eq('id', purchaseId);
+      if (error) throw error;
+      state.purchases = state.purchases.filter((item) => item.id !== purchaseId);
+      renderPurchases();
+      toast('已删除记录', 'success');
+    } catch (error) {
+      if (isMissingDeletePermission(error)) {
+        toast('删除失败：请先在 Supabase 执行最新 schema.sql 添加删除权限', 'error');
+      } else {
+        toast(friendlyError(error, '删除失败'), 'error');
+      }
+    }
+  }
+
+  async function deletePurchaseBatch(batchId) {
+    const items = (state.purchases || []).filter((item) => item.batch_id === batchId);
+    if (!items.length) return;
+    if (!window.confirm(`确定删除这一整批 ${items.length} 条记录吗？`)) return;
+    const ids = items.map((item) => item.id);
+    if (state.preview) {
+      state.purchases = state.purchases.filter((item) => item.batch_id !== batchId);
+      renderPurchases();
+      toast('已删除整批记录');
+      return;
+    }
+    try {
+      const { error } = await sb.from('purchases').delete().in('id', ids);
+      if (error) throw error;
+      state.purchases = state.purchases.filter((item) => !ids.includes(item.id));
+      renderPurchases();
+      toast('已删除整批记录', 'success');
+    } catch (error) {
+      if (isMissingDeletePermission(error)) {
+        toast('删除失败：请先在 Supabase 执行最新 schema.sql 添加删除权限', 'error');
+      } else {
+        toast(friendlyError(error, '删除失败'), 'error');
       }
     }
   }
@@ -2844,6 +2933,12 @@
       await loadPurchases();
       toast('我的彩票已刷新');
     });
+    $('purchaseList').addEventListener('click', (event) => {
+      const button = event.target.closest('[data-purchase-action]');
+      if (!button) return;
+      if (button.dataset.purchaseAction === 'delete') deletePurchase(button.dataset.id);
+      if (button.dataset.purchaseAction === 'delete-batch') deletePurchaseBatch(button.dataset.batchId);
+    });
 
     $('ticketFilters').addEventListener('click', (event) => {
       const button = event.target.closest('[data-filter]');
@@ -2857,6 +2952,7 @@
 
     $('profileForm').addEventListener('submit', handleProfileSave);
     $('passwordForm').addEventListener('submit', handlePasswordChange);
+    $('settingsForgotPassword').addEventListener('click', handleSettingsForgotPassword);
     $('avatarPickBtn').addEventListener('click', () => $('avatarInput').click());
     $('avatarInput').addEventListener('change', handleAvatarFile);
     $('deleteAccountBtn').addEventListener('click', handleDeleteAccount);
@@ -3008,6 +3104,32 @@
       }
     });
 
+    const loginToken = params.get('login_token');
+    if (loginToken) {
+      try {
+        const { error } = await sb.auth.verifyOtp({
+          token_hash: loginToken,
+          type: 'magiclink'
+        });
+        if (error) throw error;
+        const targetTab = params.get('tab');
+        window.history.replaceState({}, '', getAppUrl());
+        await onSignedIn();
+        if (['home', 'draws', 'tickets', 'settings'].includes(targetTab)) {
+          switchTab(targetTab);
+        } else {
+          switchTab('tickets');
+        }
+        return;
+      } catch (error) {
+        window.history.replaceState({}, '', getAppUrl());
+        $('bootLoader').classList.add('hidden');
+        showAuthScreen('login');
+        setAuthError(friendlyError(error, '自动登录失败，请重新登录'));
+        return;
+      }
+    }
+
     const resetMode = params.get('reset') === '1';
 
     try {
@@ -3022,6 +3144,10 @@
       }
       if (data.session && data.session.user) {
         await onSignedIn();
+        const targetTab = params.get('tab');
+        if (['home', 'draws', 'tickets', 'settings'].includes(targetTab)) {
+          switchTab(targetTab);
+        }
       } else {
         showAuthScreen('login');
       }

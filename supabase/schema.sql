@@ -198,13 +198,19 @@ on public.purchases
 for insert
 with check (auth.uid() = user_id);
 
+drop policy if exists "purchases_delete_own" on public.purchases;
+create policy "purchases_delete_own"
+on public.purchases
+for delete
+using (auth.uid() = user_id);
+
 create index if not exists purchases_user_created_idx
 on public.purchases (user_id, created_at desc);
 
 create index if not exists purchases_user_batch_idx
 on public.purchases (user_id, batch_id);
 
-grant select, insert on public.purchases to authenticated;
+grant select, insert, delete on public.purchases to authenticated;
 revoke all on public.purchases from anon;
 
 -- 让 Supabase API 立刻识别新表
