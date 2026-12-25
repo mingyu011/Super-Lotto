@@ -1,0 +1,575 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#070b14">
+  <meta name="description" content="Super Lotto">
+  <title>Super Lotto</title>
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="styles.css?v=20261225-3">
+</head>
+<body>
+
+  <!-- 图标素材 -->
+  <svg class="svg-sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 10.8 12 3l9 7.8"/><path d="M5 9.5V21h5v-6h4v6h5V9.5"/></symbol>
+    <symbol id="i-history" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/><path d="M12 7v5l3 2"/></symbol>
+    <symbol id="i-ticket" viewBox="0 0 24 24"><path d="M4 7a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v3a2 2 0 0 0 0 4v3a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-3a2 2 0 0 0 0-4z"/><path d="M14 5v14" stroke-dasharray="2 3"/></symbol>
+    <symbol id="i-settings" viewBox="0 0 24 24"><path d="M4 6h10"/><path d="M18 6h2"/><circle cx="16" cy="6" r="2"/><path d="M4 12h2"/><path d="M10 12h10"/><circle cx="8" cy="12" r="2"/><path d="M4 18h10"/><path d="M18 18h2"/><circle cx="16" cy="18" r="2"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></symbol>
+    <symbol id="i-spark" viewBox="0 0 24 24"><path d="m12 3 1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="M19 16v5"/><path d="M16.5 18.5h5"/></symbol>
+    <symbol id="i-logout" viewBox="0 0 24 24"><path d="M10 4H5v16h5"/><path d="M14 8l4 4-4 4"/><path d="M9 12h9"/></symbol>
+    <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 7v5h-5"/><path d="M4 17v-5h5"/><path d="M6.3 8.5A7 7 0 0 1 19 9"/><path d="M17.7 15.5A7 7 0 0 1 5 15"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+    <symbol id="i-chart" viewBox="0 0 24 24"><path d="M4 20V4"/><path d="M4 20h16"/><rect x="7" y="12" width="3" height="5"/><rect x="12" y="8" width="3" height="9"/><rect x="17" y="5" width="3" height="12"/></symbol>
+    <symbol id="i-markov" viewBox="0 0 24 24"><circle cx="6" cy="6" r="2.5"/><circle cx="18" cy="8" r="2.5"/><circle cx="10" cy="18" r="2.5"/><path d="m8.2 7.4 7.4.5"/><path d="m6.8 8.2 2 7.2"/><path d="m16.6 10.3-5.2 5.8"/></symbol>
+    <symbol id="i-cpu" viewBox="0 0 24 24"><rect x="7" y="7" width="10" height="10" rx="2"/><path d="M9 3v4M15 3v4M9 17v4M15 17v4M3 9h4M3 15h4M17 9h4M17 15h4"/><rect x="10" y="10" width="4" height="4" rx="1"/></symbol>
+    <symbol id="i-layers" viewBox="0 0 24 24"><path d="m12 3 9 5-9 5-9-5z"/><path d="m3 13 9 5 9-5"/><path d="m3 17 9 5 9-5"/></symbol>
+    <symbol id="i-dice" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3"/><circle cx="9" cy="9" r="1"/><circle cx="15" cy="9" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="9" cy="15" r="1"/><circle cx="15" cy="15" r="1"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 4.5 4.5L19 7"/></symbol>
+    <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6"/><circle cx="12" cy="7.5" r=".8" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3 4.5 6v5.5c0 4.4 3.1 7.7 7.5 9.5 4.4-1.8 7.5-5.1 7.5-9.5V6z"/><path d="m9 12 2 2 4-4"/></symbol>
+    <symbol id="i-phone" viewBox="0 0 24 24"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M10 18.5h4"/><path d="M11 5h2"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></symbol>
+    <symbol id="i-mail" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3.5 7 8.5 6 8.5-6"/></symbol>
+    <symbol id="i-calendar" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 10h18"/></symbol>
+    <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4.5 21a7.5 7.5 0 0 1 15 0"/></symbol>
+    <symbol id="i-camera" viewBox="0 0 24 24"><path d="M4 8h3l1.5-2h7L17 8h3v11H4z"/><circle cx="12" cy="13.5" r="3.2"/></symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M7 7l1 13h8l1-13M10 11v6M14 11v6"/></symbol>
+  </svg>
+
+  <div class="ambient ambient-a" aria-hidden="true"></div>
+  <div class="ambient ambient-b" aria-hidden="true"></div>
+  <div class="ambient ambient-c" aria-hidden="true"></div>
+
+  <!-- 启动加载 -->
+  <div id="bootLoader" class="boot-loader">
+    <div class="brand-mark" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></div>
+    <p>正在准备你的数据实验室…</p>
+  </div>
+
+  <!-- 登录 / 注册 / 邮箱验证 / 找回密码 -->
+  <section id="authScreen" class="auth-screen hidden">
+    <div class="auth-art">
+      <div class="auth-art-inner">
+        <div class="brand brand-xl">
+          <div class="brand-mark" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></div>
+          <div class="brand-copy">
+            <strong>SUPER LOTTO</strong>
+          </div>
+        </div>
+        <p class="auth-eyebrow">DATA · MODELS · RECORDS</p>
+        <h1>把每一期数据<br>变成你的<span>参照系。</span></h1>
+        <p class="auth-lead">五种选号思路，四种训练窗口。开奖记录、模型结果、购买历史，集中在一个只属于你的账户里。</p>
+        <div class="auth-feature-list">
+          <div class="auth-feature"><span>01</span><div><strong>每周三次自动更新</strong><small>周一、三、六开奖后同步全部期号</small></div></div>
+          <div class="auth-feature"><span>02</span><div><strong>五类方法独立对比</strong><small>统计、马尔可夫、机器学习、深度学习、纯随机</small></div></div>
+          <div class="auth-feature"><span>03</span><div><strong>购买记录只属于你</strong><small>邮箱登录，历史自动归集</small></div></div>
+        </div>
+        <div class="auth-orbit" aria-hidden="true">
+          <span class="orbit-ball b1">02</span>
+          <span class="orbit-ball b2">17</span>
+          <span class="orbit-ball b3">23</span>
+          <span class="orbit-ball b4">32</span>
+          <span class="orbit-ball b5">05</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="auth-panel">
+      <div class="auth-card">
+        <div class="auth-mobile-brand">
+          <div class="brand-mark" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></div>
+          <div><strong>SUPER LOTTO</strong></div>
+        </div>
+
+        <div id="authTabs" class="auth-tabs" role="tablist" aria-label="登录或注册">
+          <button class="auth-tab active" type="button" data-auth-tab="login" role="tab" aria-selected="true">登录</button>
+          <button class="auth-tab" type="button" data-auth-tab="register" role="tab" aria-selected="false">注册</button>
+        </div>
+
+        <div id="authSetupWarn" class="setup-warn hidden">
+          <svg class="icon"><use href="#i-info"></use></svg>
+          <span>正在检查邮箱配置…</span>
+        </div>
+
+        <div id="authError" class="form-error hidden" role="alert"></div>
+
+        <form id="loginForm" class="auth-form" novalidate>
+          <label class="field">
+            <span>邮箱</span>
+            <div class="input-wrap">
+              <svg class="icon"><use href="#i-mail"></use></svg>
+              <input id="loginEmail" name="email" type="email" placeholder="请输入邮箱" autocomplete="email" required>
+            </div>
+          </label>
+          <label class="field">
+            <span>密码</span>
+            <div class="input-wrap">
+              <svg class="icon"><use href="#i-shield"></use></svg>
+              <input id="loginPassword" name="password" type="password" placeholder="请输入密码" autocomplete="current-password" required>
+            </div>
+          </label>
+          <div class="auth-inline-actions">
+            <button type="button" class="link-btn" data-switch-auth="forgot">忘记密码？</button>
+          </div>
+          <button class="btn btn-primary btn-block btn-lg" type="submit" id="loginSubmit">登录</button>
+          <p class="auth-switch">还没有账号？<button type="button" class="link-btn" data-switch-auth="register">注册</button></p>
+          <button class="btn btn-ghost btn-block" type="button" id="guestLoginBtn">游客登录</button>
+        </form>
+
+        <form id="registerForm" class="auth-form hidden" novalidate>
+          <label class="field">
+            <span>邮箱</span>
+            <div class="input-wrap">
+              <svg class="icon"><use href="#i-mail"></use></svg>
+              <input id="registerEmail" name="email" type="email" placeholder="请输入邮箱" autocomplete="email" required>
+            </div>
+          </label>
+          <label class="field">
+            <span>设置密码</span>
+            <div class="input-wrap">
+              <svg class="icon"><use href="#i-shield"></use></svg>
+              <input id="registerPassword" name="password" type="password" placeholder="至少 6 位" autocomplete="new-password" required>
+            </div>
+          </label>
+          <label class="field">
+            <span>确认密码</span>
+            <div class="input-wrap">
+              <svg class="icon"><use href="#i-shield"></use></svg>
+              <input id="registerPassword2" name="password2" type="password" placeholder="再输入一次密码" autocomplete="new-password" required>
+            </div>
+          </label>
+          <div class="field">
+            <span>验证码</span>
+            <div class="code-row">
+              <div class="input-wrap">
+                <svg class="icon"><use href="#i-mail"></use></svg>
+                <input id="registerCode" name="code" type="text" inputmode="numeric" maxlength="10" placeholder="请输入验证码" autocomplete="one-time-code">
+              </div>
+              <button type="button" id="registerSendCode" class="btn btn-ghost btn-sm">发送验证码</button>
+            </div>
+          </div>
+          <p class="form-hint">邮箱将作为登录账号。</p>
+          <button class="btn btn-primary btn-block btn-lg" type="submit" id="registerSubmit">注册</button>
+          <p class="auth-switch">已有账号？<button type="button" class="link-btn" data-switch-auth="login">去登录</button></p>
+        </form>
+
+        <form id="verifyForm" class="auth-form hidden" novalidate>
+          <div class="auth-step-head">
+            <span id="verifyTitle">验证邮箱</span>
+            <strong id="verifyEmailDisplay">—</strong>
+          </div>
+          <label class="field">
+            <span>验证码</span>
+            <div class="input-wrap">
+              <svg class="icon"><use href="#i-mail"></use></svg>
+              <input id="verifyCode" name="code" type="text" inputmode="numeric" maxlength="10" placeholder="请输入验证码" autocomplete="one-time-code" required>
+            </div>
+          </label>
+          <button class="btn btn-primary btn-block btn-lg" type="submit" id="verifySubmit">验证并登录</button>
+          <div class="auth-inline-actions">
+            <button type="button" class="link-btn" id="resendCodeBtn">重新发送验证码</button>
+            <button type="button" class="link-btn" data-switch-auth="login">返回登录</button>
+          </div>
+        </form>
+
+        <form id="forgotForm" class="auth-form hidden" novalidate>
+          <div class="auth-step-head">
+            <span>找回密码</span>
+            <small>输入注册邮箱，我们会发送邮箱验证码。</small>
+          </div>
+          <label class="field">
+            <span>邮箱</span>
+            <div class="input-wrap">
+              <svg class="icon"><use href="#i-mail"></use></svg>
+              <input id="forgotEmail" name="email" type="email" placeholder="请输入注册邮箱" autocomplete="email" required>
+            </div>
+          </label>
+          <button class="btn btn-primary btn-block btn-lg" type="submit" id="forgotSubmit">发送验证码</button>
+          <p class="auth-switch"><button type="button" class="link-btn" data-switch-auth="login">返回登录</button></p>
+        </form>
+
+        <form id="resetForm" class="auth-form hidden" novalidate>
+          <div class="auth-step-head">
+            <span>设置新密码</span>
+            <small>请输入新的登录密码。</small>
+          </div>
+          <label class="field">
+            <span>新密码</span>
+            <div class="input-wrap">
+              <svg class="icon"><use href="#i-shield"></use></svg>
+              <input id="resetPassword" name="password" type="password" placeholder="至少 6 位" autocomplete="new-password" required>
+            </div>
+          </label>
+          <label class="field">
+            <span>确认新密码</span>
+            <div class="input-wrap">
+              <svg class="icon"><use href="#i-shield"></use></svg>
+              <input id="resetPassword2" name="password2" type="password" placeholder="再输入一次新密码" autocomplete="new-password" required>
+            </div>
+          </label>
+          <button class="btn btn-primary btn-block btn-lg" type="submit" id="resetSubmit">保存新密码</button>
+          <p class="auth-switch"><button type="button" class="link-btn" data-switch-auth="login">返回登录</button></p>
+        </form>
+
+        <p class="auth-foot-note">邮箱用于登录和账号验证；密码由 Supabase Auth 加密保存。购买记录仅本人可见。</p>
+      </div>
+      <p class="auth-bottom-note">每周一、三、六 21:25 开奖 · 历史数据来自中国体彩网</p>
+    </div>
+  </section>
+
+  <!-- 主应用 -->
+  <div id="app" class="app hidden">
+    <div class="app-shell">
+      <header class="topbar">
+        <div class="brand">
+          <div class="brand-mark" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></div>
+          <div class="brand-copy">
+            <strong>SUPER LOTTO</strong>
+          </div>
+        </div>
+        <button id="userChip" class="user-chip" type="button" title="账号设置">
+          <span class="avatar" id="topAvatar">1</span>
+          <span class="user-chip-copy">
+            <strong id="topIdentity">—</strong>
+            <small>我的账号</small>
+          </span>
+        </button>
+      </header>
+
+      <nav class="tabbar" aria-label="主导航">
+        <button class="tab-btn active" type="button" data-tab="home" aria-current="page">
+          <svg class="icon"><use href="#i-home"></use></svg><span>首页</span>
+        </button>
+        <button class="tab-btn" type="button" data-tab="draws">
+          <svg class="icon"><use href="#i-history"></use></svg><span>开奖记录</span>
+        </button>
+        <button class="tab-btn" type="button" data-tab="tickets">
+          <svg class="icon"><use href="#i-ticket"></use></svg><span>我的彩票</span>
+        </button>
+        <button class="tab-btn" type="button" data-tab="settings">
+          <svg class="icon"><use href="#i-settings"></use></svg><span>设置</span>
+        </button>
+      </nav>
+
+      <div id="setupBanner" class="setup-banner hidden">
+        <svg class="icon"><use href="#i-info"></use></svg>
+        <span>数据库尚未初始化：请在 Supabase SQL Editor 运行 <b>supabase/schema.sql</b>，再执行 <b>seed_draws.sql</b>。</span>
+      </div>
+
+      <main class="main">
+        <!-- 首页 -->
+        <section id="page-home" class="page active">
+          <section class="hero" id="hero">
+            <div class="hero-glow" aria-hidden="true"></div>
+            <div class="hero-top">
+              <div>
+                <span class="hero-kicker">最新开奖 <i></i> 第 <b id="heroIssue">—</b> 期</span>
+                <div class="hero-date" id="heroDate">等待开奖数据同步</div>
+              </div>
+              <div class="hero-next">
+                <span class="live-dot"></span>
+                <div>
+                  <small>下期开奖</small>
+                  <strong id="heroNextDraw">—</strong>
+                </div>
+              </div>
+            </div>
+            <div class="hero-main">
+              <div class="hero-numbers">
+                <div class="number-group">
+                  <span class="number-label">前区 FRONT</span>
+                  <div class="balls" id="heroFront"></div>
+                </div>
+                <div class="number-group">
+                  <span class="number-label">后区 BACK</span>
+                  <div class="balls back-balls" id="heroBack"></div>
+                </div>
+              </div>
+              <div class="hero-pool">
+                <span>奖池滚存</span>
+                <strong id="heroPool">—</strong>
+                <small>数据来源：中国体彩网</small>
+              </div>
+            </div>
+            <div class="hero-watermark" aria-hidden="true">SUPER LOTTO</div>
+          </section>
+
+          <div class="section-head">
+            <div>
+              <h2>选择模式</h2>
+            </div>
+          </div>
+          <div id="methodGrid" class="method-grid" role="radiogroup" aria-label="选择预测方法"></div>
+
+          <section class="config-card">
+            <div class="config-row">
+              <div class="config-label">
+                <span>训练数据范围</span>
+                <small>决定模型参考哪一段历史数据</small>
+              </div>
+              <div id="rangeSegmented" class="segmented" role="radiogroup" aria-label="训练数据范围"></div>
+            </div>
+            <div class="config-row config-row-split">
+              <div class="config-label">
+                <span>生成组数</span>
+                <small>每组 5 个前区 + 2 个后区</small>
+              </div>
+              <div class="stepper" aria-label="生成组数">
+                <button type="button" id="groupMinus" class="stepper-btn" aria-label="减少组数"><svg class="icon"><use href="#i-minus"></use></svg></button>
+                <strong id="groupCount">5</strong>
+                <button type="button" id="groupPlus" class="stepper-btn" aria-label="增加组数"><svg class="icon"><use href="#i-plus"></use></svg></button>
+              </div>
+            </div>
+            <div class="config-actions">
+              <p class="config-summary" id="configSummary">统计频次 · 全部历史 · 5 组</p>
+              <button type="button" id="generateBtn" class="btn btn-primary btn-generate">
+                <svg class="icon"><use href="#i-spark"></use></svg>
+                <span>生成号码</span>
+              </button>
+            </div>
+          </section>
+
+          <section id="resultsSection" class="results-section hidden">
+            <div class="section-head">
+              <div>
+                <h2>生成结果</h2>
+              </div>
+            </div>
+            <div id="generatedList" class="generated-sheet"></div>
+            <p class="fine-print">购买记录仅保存到你的账户，不连接线上购彩。</p>
+          </section>
+        </section>
+
+        <!-- 开奖记录 -->
+        <section id="page-draws" class="page">
+          <div class="page-head">
+            <div>
+              <p class="eyebrow">02 / DRAW ARCHIVE</p>
+              <h1>开奖记录</h1>
+              <p>全部历史期号，每期 5 个前区 + 2 个后区。</p>
+            </div>
+            <button type="button" id="drawRefresh" class="btn btn-ghost btn-sm">
+              <svg class="icon"><use href="#i-refresh"></use></svg>刷新
+            </button>
+          </div>
+          <div class="draws-toolbar">
+            <label class="search-box">
+              <svg class="icon"><use href="#i-search"></use></svg>
+              <input id="drawSearch" type="search" inputmode="numeric" placeholder="期号，例如 26147" maxlength="5">
+            </label>
+            <label class="search-box date-box">
+              <svg class="icon"><use href="#i-calendar"></use></svg>
+              <select id="drawYearSearch" aria-label="选择年份"></select>
+              <select id="drawMonthSearch" aria-label="选择月份"></select>
+              <select id="drawDaySearch" aria-label="选择日期"></select>
+            </label>
+          </div>
+          <div class="date-mode-row">
+            <p id="drawDateHint" class="form-hint hidden"></p>
+            <button type="button" id="drawDateClear" class="link-btn draw-date-clear">清除日期</button>
+          </div>
+          <div class="draw-meta">
+            <span id="drawCount">共 — 期</span>
+            <span>最新在前</span>
+          </div>
+          <div id="drawList" class="draw-list"></div>
+          <div id="drawEmpty" class="empty-state hidden">
+            <div class="empty-icon"><svg class="icon"><use href="#i-history"></use></svg></div>
+            <h3>还没有开奖数据</h3>
+            <p>开奖数据会在同步后显示在这里。</p>
+          </div>
+          <button type="button" id="drawMore" class="btn btn-ghost btn-block hidden">加载更多</button>
+        </section>
+
+        <!-- 我的彩票 -->
+        <section id="page-tickets" class="page">
+          <div class="page-head">
+            <div>
+              <p class="eyebrow">03 / MY TICKETS</p>
+              <h1>我的彩票</h1>
+              <p>已购买的号码与中奖情况。</p>
+            </div>
+            <div class="page-head-actions">
+              <button type="button" id="ticketsExport" class="btn btn-ghost btn-sm">
+                <svg class="icon"><use href="#i-arrow"></use></svg>导出
+              </button>
+              <button type="button" id="ticketsImportBtn" class="btn btn-ghost btn-sm">
+                <svg class="icon"><use href="#i-arrow"></use></svg>导入
+              </button>
+              <input type="file" id="ticketsImportFile" accept="application/json,.json" hidden>
+              <button type="button" id="ticketsRefresh" class="btn btn-ghost btn-sm">
+                <svg class="icon"><use href="#i-refresh"></use></svg>刷新
+              </button>
+            </div>
+          </div>
+
+          <div class="stat-grid">
+            <div class="stat-card">
+              <span>总购买</span>
+              <strong id="statTotal">0</strong>
+              <small>张</small>
+            </div>
+            <div class="stat-card">
+              <span>待开奖</span>
+              <strong id="statPending">0</strong>
+              <small>张</small>
+            </div>
+            <div class="stat-card accent">
+              <span>已中奖</span>
+              <strong id="statWon">0</strong>
+              <small>张</small>
+            </div>
+          </div>
+
+          <div id="ticketFilters" class="filter-row">
+            <button type="button" class="filter-chip active" data-filter="all">全部</button>
+            <button type="button" class="filter-chip" data-filter="pending">待开奖</button>
+            <button type="button" class="filter-chip" data-filter="won">已中奖</button>
+            <button type="button" class="filter-chip" data-filter="lost">未中奖</button>
+          </div>
+
+          <div id="purchaseList" class="purchase-list"></div>
+          <div id="purchaseEmpty" class="empty-state hidden">
+            <div class="empty-icon"><svg class="icon"><use href="#i-ticket"></use></svg></div>
+            <h3>还没有购买记录</h3>
+            <p>去首页选择一种方法，生成号码后点击“购买”，记录会自动存进你的账户。</p>
+            <button type="button" class="btn btn-primary btn-sm" data-goto="home">去首页生成</button>
+          </div>
+          <p class="fine-print">开奖后中奖状态会自动更新；开奖结果以官方公告为准。</p>
+        </section>
+
+        <!-- 设置 -->
+        <section id="page-settings" class="page">
+          <div class="page-head">
+            <div>
+              <p class="eyebrow">04 / SETTINGS</p>
+              <h1>设置</h1>
+              <p>账号、数据与使用说明。</p>
+            </div>
+          </div>
+
+          <section class="settings-card profile-card">
+            <div class="profile-avatar" id="settingsAvatar">1</div>
+            <div class="profile-copy">
+              <span class="profile-tag">当前账号</span>
+              <strong id="settingsNickname">—</strong>
+              <small id="settingsEmail">—</small>
+              <small id="settingsSince">注册时间 —</small>
+            </div>
+          </section>
+
+          <section class="settings-card">
+            <div class="settings-title">个人资料</div>
+            <form id="profileForm" class="settings-form" novalidate>
+              <div class="avatar-edit-row">
+                <div class="avatar-preview" id="avatarPreview">1</div>
+                <div>
+                  <button type="button" id="avatarPickBtn" class="btn btn-ghost btn-sm">
+                    <svg class="icon"><use href="#i-camera"></use></svg>更换头像
+                  </button>
+                  <input type="file" id="avatarInput" accept="image/*" hidden>
+                  <p class="form-hint">支持 JPG / PNG，自动裁剪为正方形。</p>
+                </div>
+              </div>
+              <label class="field">
+                <span>昵称</span>
+                <div class="input-wrap">
+                  <svg class="icon"><use href="#i-user"></use></svg>
+                  <input id="nicknameInput" type="text" maxlength="24" placeholder="设置昵称" autocomplete="nickname">
+                </div>
+              </label>
+              <button type="submit" id="profileSaveBtn" class="btn btn-primary btn-sm">保存资料</button>
+            </form>
+          </section>
+
+          <section class="settings-card">
+            <div class="settings-title">修改密码</div>
+            <form id="passwordForm" class="settings-form" novalidate>
+              <label class="field">
+                <span>当前密码</span>
+                <div class="input-wrap">
+                  <svg class="icon"><use href="#i-shield"></use></svg>
+                  <input id="currentPassword" type="password" placeholder="请输入当前密码" autocomplete="current-password">
+                </div>
+              </label>
+              <label class="field">
+                <span>新密码</span>
+                <div class="input-wrap">
+                  <svg class="icon"><use href="#i-shield"></use></svg>
+                  <input id="newPassword" type="password" placeholder="至少 6 位" autocomplete="new-password">
+                </div>
+              </label>
+              <label class="field">
+                <span>确认新密码</span>
+                <div class="input-wrap">
+                  <svg class="icon"><use href="#i-shield"></use></svg>
+                  <input id="confirmNewPassword" type="password" placeholder="再输入一次新密码" autocomplete="new-password">
+                </div>
+              </label>
+              <button type="submit" id="passwordSaveBtn" class="btn btn-primary btn-sm">修改密码</button>
+            </form>
+          </section>
+
+          <section class="settings-card">
+            <div class="settings-title">数据与版本</div>
+            <div class="settings-row">
+              <span>开奖更新</span>
+              <b>每周一、三、六 21:25</b>
+            </div>
+            <div class="settings-row">
+              <span>数据来源</span>
+              <b>中国体彩网 · 官方接口</b>
+            </div>
+            <div class="settings-row">
+              <span>当前版本</span>
+              <b>v1.0.0</b>
+            </div>
+          </section>
+
+          <section class="settings-card">
+            <div class="settings-title">安全与隐私</div>
+            <div class="settings-note">
+              <svg class="icon"><use href="#i-shield"></use></svg>
+              <p>密码由 Supabase Auth 加密保存，网页不接触明文密码；购买记录通过 RLS 仅本人可见。</p>
+            </div>
+            <div class="settings-note">
+              <svg class="icon"><use href="#i-info"></use></svg>
+              <p>邮箱用于登录和找回密码；密码由 Supabase Auth 加密保存。</p>
+            </div>
+          </section>
+
+          <section class="settings-card notice-card">
+            <div class="settings-title">理性提示</div>
+            <p>彩票每期开奖独立随机，历史统计不能预测未来。本工具仅做数据展示、模型实验与个人记录，不构成投注建议。请理性购彩。</p>
+          </section>
+
+          <section class="settings-card danger-card">
+            <div class="settings-title">注销账户</div>
+            <p class="settings-danger-copy">注销后会同时删除个人资料和购买记录，且无法恢复。</p>
+            <button type="button" id="deleteAccountBtn" class="btn btn-danger btn-block">
+              <svg class="icon"><use href="#i-trash"></use></svg>注销账户
+            </button>
+          </section>
+
+          <button type="button" id="settingsRefresh" class="btn btn-ghost btn-block">
+            <svg class="icon"><use href="#i-refresh"></use></svg>刷新我的数据
+          </button>
+          <button type="button" id="logoutBtn" class="btn btn-danger btn-block">
+            <svg class="icon"><use href="#i-logout"></use></svg>退出登录
+          </button>
+        </section>
+      </main>
+    </div>
+
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  </div>
+
+  <script src="vendor/supabase.js?v=20261225-3"></script>
+  <script src="config.js?v=20261225-3"></script>
+  <script src="app.js?v=20261225-3"></script>
+</body>
+</html>
