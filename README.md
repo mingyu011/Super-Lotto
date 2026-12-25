@@ -140,6 +140,7 @@ http://127.0.0.1:8080/?preview=1&tab=settings
 
 - 注册表单：邮箱 + 密码 + 确认密码；
 - 如果 Confirm email 开启：注册表单里直接有“验证码”一栏，填写邮箱和密码后点“发送验证码”，Supabase 会向该邮箱发送验证码（需要上面第 2 步的模板）；留在当前注册页输入验证码后点“验证并注册”即可登录，不再跳转；
+- 同一个邮箱只能注册一个账号：注册前通过 `email_registered()` 检查，已注册邮箱会提示直接登录；Supabase Auth 本身也以邮箱为唯一账号；
 - 验证码输入框支持 6–10 位，以兼容 Supabase 的 Email OTP Length 设置；如果只想要 6 位，到 Supabase `Authentication → Settings` 找到 `Email OTP Length`（位置可能因版本不同）设为 `6`；
 - 如果 Confirm email 关闭：提交后直接注册并登录，不发送验证码；
 - “重新发送验证码”会再次调用 Supabase；

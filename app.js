@@ -322,6 +322,16 @@
     return (profile && profile.nickname) || email.split('@')[0] || 'User';
   }
 
+  async function emailAlreadyRegistered(email) {
+    try {
+      const { data, error } = await sb.rpc('email_registered', { p_email: email });
+      if (error) return null;
+      return data === true;
+    } catch {
+      return null;
+    }
+  }
+
   /* -------------------------------------------------------------------------
      Auth views
      ------------------------------------------------------------------------- */
@@ -668,6 +678,12 @@
         return;
       }
 
+      const registered = await emailAlreadyRegistered(email);
+      if (registered) {
+        setAuthError('该邮箱已经注册过，请直接登录；如果还没完成邮箱验证，登录时会重新发送验证码。');
+        return;
+      }
+
       const { data, error } = await authCallWithRetry(() =>
         sb.auth.signUp({
           email,
@@ -730,6 +746,11 @@
         );
         if (error) throw error;
       } else {
+        const registered = await emailAlreadyRegistered(email);
+        if (registered) {
+          setAuthError('该邮箱已经注册过，请直接登录；如果还没完成邮箱验证，登录时会重新发送验证码。');
+          return;
+        }
         const { data, error } = await authCallWithRetry(() =>
           sb.auth.signUp({
             email,

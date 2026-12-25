@@ -109,6 +109,23 @@ $$;
 revoke all on function public.delete_my_account() from public;
 grant execute on function public.delete_my_account() to authenticated;
 
+-- 注册前检查邮箱是否已经存在，避免同一个邮箱反复注册
+create or replace function public.email_registered(p_email text)
+returns boolean
+language sql
+security definer
+set search_path = ''
+as $$
+  select exists (
+    select 1
+    from auth.users
+    where lower(email) = lower(trim(p_email))
+  );
+$$;
+
+revoke all on function public.email_registered(text) from public;
+grant execute on function public.email_registered(text) to anon, authenticated;
+
 -- ---------------------------------------------------------------------------
 -- 2. 大乐透历史开奖：所有期都存在这里，前端只读
 -- ---------------------------------------------------------------------------

@@ -81,6 +81,7 @@ Super Lotto/
   - `Confirm email` 关闭：注册成功后直接登录；
   - `Confirm email` 开启：注册表单内直接有“验证码”栏和“发送验证码”按钮，点击后在当前页面输入验证码，再点“验证并注册”，不再跳转到独立的验证页；
 - 验证码输入框支持 6–10 位；Supabase 的 `Email OTP Length` 可在控制台设置为 6（项目实测收到过 8 位，前端现在也能输入）；
+- 一个邮箱只能注册一个账号：注册前先调用 `email_registered(email)` RPC 检查，已存在会提示直接登录；`email_registered` 定义在 `schema.sql`，需要对 anon 授权；
 - 忘记密码：发送 6 位重置验证码，验证后设置新密码（`verifyOtp` type = `recovery`）；
 - 旧的 `?reset=1` 邮件链接重置模式仍然兼容；
 - 登录时如果邮箱未验证，会重新发送验证码并跳到验证页；
